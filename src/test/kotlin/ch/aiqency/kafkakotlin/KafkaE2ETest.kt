@@ -20,15 +20,14 @@ import java.util.concurrent.TimeUnit
 class KafkaE2ETest {
 
     companion object {
-        @JvmField
-        val kafka: KafkaContainer =
-            KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:6.2.1"))
-                .also { it.start() }
+        val bootstrap: String = System.getenv("KAFKA_BOOTSTRAP_SERVERS")
+            ?: KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:6.2.1"))
+                .also { it.start() }.bootstrapServers
     }
 
     class Init : ApplicationContextInitializer<ConfigurableApplicationContext> {
         override fun initialize(ctx: ConfigurableApplicationContext) {
-            TestPropertyValues.of("kafka.bootstrapAddress=${kafka.bootstrapServers}")
+            TestPropertyValues.of("kafka.bootstrapAddress=$bootstrap")
                 .applyTo(ctx.environment)
         }
     }
