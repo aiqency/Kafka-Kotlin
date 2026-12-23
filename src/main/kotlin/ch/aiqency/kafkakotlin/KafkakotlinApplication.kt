@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestMethod
 import org.springframework.web.bind.annotation.RestController
 import java.util.*
+import java.util.concurrent.BlockingQueue
+import java.util.concurrent.LinkedBlockingQueue
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory
 import org.springframework.kafka.core.DefaultKafkaConsumerFactory
 import org.apache.kafka.clients.consumer.ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG
@@ -88,11 +90,14 @@ class MKafkaProducer {
 @Service
 class KMafkaConsumer {
 
+	val received: BlockingQueue<String> = LinkedBlockingQueue()
+
 	@KafkaListener(topics = ["myTopic"], groupId = "group_id_1")
 	fun consume(message: String) {
 		System.out.println("Consumed message: " + message);
+		received.offer(message)
 	}
-	
+
 }
 
 @EnableKafka
